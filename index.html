@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" name="viewport"/>
+  <title>
+   Find the Hidden Explorer — Classroom Display
+  </title>
+  <style>
+   :root {
+    --bg:#0f172a;
+    --panel:#1e293b;
+    --panel2:#334155;
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --accent:#38bdf8;
+    --gold:#facc15
+}
+
+* {
+    box-sizing:border-box
+}
+
+body {
+    margin:0;
+    padding:16px;
+    background:var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    min-height:100vh
+}
+
+main,.wrap {
+    max-width:1200px;
+    margin:auto
+}
+
+h1,h2,h3,p {
+    margin-top:0
+}
+
+button,input,select {
+    font:inherit
+}
+
+button {
+    border:0;
+    border-radius:10px;
+    padding:11px 16px;
+    font-weight:750;
+    cursor:pointer;
+    background:#0284c7;
+    color:white
+}
+
+button:disabled {
+    opacity:.4;
+    cursor:not--allowed
+}
+
+.secondary {
+    background:var(--panel2)
+}
+
+.danger {
+    background:#b91c1c
+}
+
+.success {
+    background:#16a34a
+}
+
+header,.panel,.team,.banner {
+    background:var(--panel);
+    border:1px solid #334155;
+    border-radius:14px;
+    padding:14px;
+    margin-bottom:12px
+}
+
+header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap
+}
+
+.muted {
+    color:var(--muted)
+}
+
+.controls {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center
+}
+
+input,select {
+    background:var(--bg);
+    color:white;
+    border:1px solid #475569;
+    border-radius:8px;
+    padding:10px;
+    max-width:100%
+}
+
+.teams {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px
+}
+
+.team {
+    margin:0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-left:6px solid var(--team)
+}
+
+.score {
+    font-size:1.4rem;
+    color:var(--gold);
+    font-weight:900
+}
+
+.map {
+    position:relative;
+    width:100%;
+    aspect-ratio:2048 / 1279;
+    overflow:hidden;
+    border-radius:14px;
+    border:2px solid #475569;
+    background:#263449;
+    touch-action:manipulation
+}
+
+.map img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:block
+}
+
+.pin {
+    position:absolute;
+    width:26px;
+    height:26px;
+    border:3px solid white;
+    border-radius:50% 50% 50% 0;
+    transform:translate(-50%,-100%) rotate(-45deg);
+    box-shadow:0 2px 8px #000;
+    pointer-events:none
+}
+
+.marker {
+    position:absolute;
+    transform:translate(-50%,-50%);
+    border:4px solid #facc15;
+    border-radius:50%;
+    width:32px;
+    height:32px;
+    box-shadow:0 0 0 5px #facc1544;
+    pointer-events:none
+}
+
+.hidden {
+    display:none!important
+}
+
+.modal {
+    position:fixed;
+    inset:0;
+    background:#020617dd;
+    z-index:1000;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px
+}
+
+.modal.open {
+    display:flex
+}
+
+.dialog {
+    max-width:560px;
+    width:100%;
+    background:var(--panel);
+    border:1px solid #64748b;
+    border-radius:18px;
+    padding:28px;
+    text-align:center;
+    box-shadow:0 25px 70px #000
+}
+
+.dialog h2 {
+    font-size:clamp(1.5rem,5vw,2.5rem)
+}
+
+.battle {
+    background:radial-gradient(circle,#7f1d1d,#111827 75%);
+    border:2px solid #facc15
+}
+
+.hand-options {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px
+}
+
+.hand-options button {
+    background:#050505;
+    border:2px solid white;
+    font-size:1.1rem;
+    min-height:100px
+}
+
+.hand-options button.selected {
+    border-color:#facc15;
+    background:#374151
+}
+
+.status {
+    padding:10px;
+    border-radius:10px;
+    background:#0b1222;
+    margin:10px 0
+}
+
+.row {
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap
+}
+
+.fill {
+    flex:1
+}
+
+.notice {
+    padding:12px;
+    border-left:4px solid var(--accent);
+    background:#0b2233;
+    border-radius:8px;
+    margin:10px 0
+}
+
+@media(max-width:650px) {
+    body {
+    padding:9px
+}
+
+.map {
+    aspect-ratio:2048 / 1279
+}
+
+.hand-options button {
+    min-height:84px;
+    padding:6px
+}
+
+.dialog {
+    padding:20px
+}
+
+}
+  </style>
+ </head>
+ <body data-role="display">
+  <main class="wrap">
+   <header>
+    <div>
+     <h1>
+      Find the Hidden Explorer!
+     </h1>
+     <p class="muted">
+      Classroom display · Where's Waldo-style search game
+     </p>
+    </div>
+    <div class="controls">
+     <span class="status" id="phaseLabel">
+      Waiting for teacher
+     </span>
+    </div>
+   </header>
+   <section class="teams" id="scoreboard">
+   </section>
+   <section class="banner">
+    <div class="row">
+     <strong id="roundLabel">
+      Round —
+     </strong>
+     <span class="fill muted" id="timer">
+      Waiting for next round
+     </span>
+     <strong id="progress">
+      0 / 4 submitted
+     </strong>
+    </div>
+    <div class="notice hidden" id="announcement">
+    </div>
+   </section>
+   <section class="map" id="map">
+    <img alt="Search-and-find scene" id="scene" src="images/scene_01.jpg"/>
+    <div id="publicPins">
+    </div>
+    <div id="answerMarker">
+    </div>
+   </section>
+   <section class="panel">
+    <h3>
+     Round activity
+    </h3>
+    <div class="muted" id="activity">
+     The teacher will start the first round.
+    </div>
+    <div id="tieReadiness">
+    </div>
+    <div id="tieChoices">
+    </div>
+   </section>
+   <div class="modal" id="battleModal">
+    <div class="dialog battle">
+     <h2>
+      ⚔ GET READY FOR BATTLE! ⚔
+     </h2>
+     <p id="battleTeams">
+     </p>
+     <div id="readyList">
+     </div>
+    </div>
+   </div>
+   <div class="modal" id="resultModal">
+    <div class="dialog">
+     <h2 id="resultTitle">
+      Round results
+     </h2>
+     <p id="resultText">
+     </p>
+     <button onclick="document.getElementById('resultModal').classList.remove('open')">
+      Close
+     </button>
+    </div>
+   </div>
+  </main>
+  <script src="game.js" type="module">
+  </script>
+ </body>
+</html>
+
