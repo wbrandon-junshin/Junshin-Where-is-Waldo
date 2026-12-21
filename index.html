@@ -200,6 +200,44 @@ input,select {
     font-size:clamp(1.5rem,5vw,2.5rem)
 }
 
+.qr-dialog {
+    max-width:720px;
+    background:linear-gradient(145deg,#172554,#0f172a);
+    border:2px solid #38bdf8;
+    padding:clamp(22px,4vw,42px)
+}
+
+.qr-code-wrap {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:#fff;
+    padding:16px;
+    border-radius:16px;
+    margin:10px auto 18px;
+    min-width:240px;
+    min-height:240px
+}
+
+#studentQrCode img, #studentQrCode canvas {
+    display:block;
+    width:220px!important;
+    height:220px!important
+}
+
+.qr-url {
+    overflow-wrap:anywhere;
+    color:#bae6fd;
+    font-size:clamp(.85rem,2vw,1rem)
+}
+
+.qr-kicker {
+    color:#facc15;
+    font-weight:900;
+    letter-spacing:.12em;
+    text-transform:uppercase
+}
+
 .battle {
     background:radial-gradient(circle,#7f1d1d,#111827 75%);
     border:2px solid #facc15
@@ -323,6 +361,18 @@ input,select {
     <div id="tieChoices">
     </div>
    </section>
+   <div class="modal" id="qrSplashModal" aria-modal="true" role="dialog" aria-labelledby="qrSplashTitle">
+    <div class="dialog qr-dialog">
+     <p class="qr-kicker">Find the Hidden Explorer!</p>
+     <h2 id="qrSplashTitle">Scan to Join the Game</h2>
+     <p>Open your camera and scan this QR code. Then enter your name and choose your team.</p>
+     <div class="qr-code-wrap">
+      <div id="studentQrCode" aria-label="QR code linking to the student game page"></div>
+     </div>
+     <p class="qr-url" id="studentQrUrl"></p>
+     <p class="muted">Having trouble scanning? Type the address shown above into your browser.</p>
+    </div>
+   </div>
    <div class="modal" id="battleModal">
     <div class="dialog battle">
      <h2>
@@ -347,6 +397,24 @@ input,select {
     </div>
    </div>
   </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+   // The student page is in the same folder as this classroom display.
+   const studentGameUrl = new URL("student.html", window.location.href).href;
+   document.getElementById("studentQrUrl").textContent = studentGameUrl;
+   if (window.QRCode) {
+    new QRCode(document.getElementById("studentQrCode"), {
+     text: studentGameUrl,
+     width: 220,
+     height: 220,
+     colorDark: "#0f172a",
+     colorLight: "#ffffff",
+     correctLevel: QRCode.CorrectLevel.H
+    });
+   } else {
+    document.getElementById("studentQrCode").textContent = "QR code library could not load. Use the address below.";
+   }
+  </script>
   <script src="game.js" type="module">
   </script>
  </body>
