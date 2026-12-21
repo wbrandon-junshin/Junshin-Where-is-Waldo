@@ -3,363 +3,313 @@
  <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" name="viewport"/>
-  <title>
-   Find the Hidden Explorer — Classroom Display
-  </title>
+  <title>Find the Hidden Explorer — Classroom Display</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet"/>
   <style>
    :root {
-    --bg:#0f172a;
-    --panel:#1e293b;
-    --panel2:#334155;
-    --text:#f8fafc;
-    --muted:#94a3b8;
-    --accent:#38bdf8;
-    --gold:#facc15
-}
+    --bg: #38bdf8;
+    --panel: #fffdf5;
+    --panel2: #fde68a;
+    --ink: #1e293b;
+    --muted: #475569;
+    --accent: #f97316;
+    --gold: #f59e0b;
+    --border: 4px solid #1e293b;
+    --shadow: 0 6px 0 #1e293b;
+   }
 
-* {
-    box-sizing:border-box
-}
+   * { box-sizing: border-box; }
 
-body {
-    margin:0;
-    padding:16px;
-    background:var(--bg);
-    color:var(--text);
-    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-    min-height:100vh
-}
+   body {
+    margin: 0;
+    padding: 18px;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,0.45) 0 8%, transparent 8.5%),
+      radial-gradient(circle at 88% 12%, rgba(255,255,255,0.35) 0 10%, transparent 10.5%),
+      linear-gradient(180deg, #38bdf8 0%, #bae6fd 55%, #fef08a 100%);
+    color: var(--ink);
+    font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+   }
 
-main,.wrap {
-    max-width:1200px;
-    margin:auto
-}
+   main, .wrap { max-width: 1200px; margin: auto; }
+   h1, h2, h3, p { margin-top: 0; }
+   h1 {
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    color: #ef4444;
+    text-shadow: 3px 3px 0 #fef08a, -1px -1px 0 #1e293b, 1px -1px 0 #1e293b, -1px 1px 0 #1e293b, 1px 1px 0 #1e293b;
+    letter-spacing: 0.02em;
+    margin-bottom: 4px;
+   }
 
-h1,h2,h3,p {
-    margin-top:0
-}
+   button, input, select { font: inherit; }
 
-button,input,select {
-    font:inherit
-}
+   button {
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 11px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #0ea5e9;
+    color: #fff;
+    box-shadow: 0 5px 0 var(--ink);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+   }
+   button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 7px 0 var(--ink); }
+   button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+   button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: 0 2px 0 var(--ink); }
 
-button {
-    border:0;
-    border-radius:10px;
-    padding:11px 16px;
-    font-weight:750;
-    cursor:pointer;
-    background:#0284c7;
-    color:white
-}
+   .secondary { background: #a855f7; color: #fff; }
+   .danger { background: #ef4444; color: #fff; }
+   .success { background: #22c55e; color: #fff; }
 
-button:disabled {
-    opacity:.4;
-    cursor:not--allowed
-}
+   header, .panel, .team, .banner {
+    background: var(--panel);
+    border: var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+   }
 
-.secondary {
-    background:var(--panel2)
-}
+   header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, #fffdf5 0%, #fef9c3 100%);
+   }
 
-.danger {
-    background:#b91c1c
-}
+   .muted { color: var(--muted); }
 
-.success {
-    background:#16a34a
-}
+   .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+   }
 
-header,.panel,.team,.banner {
-    background:var(--panel);
-    border:1px solid #334155;
-    border-radius:14px;
-    padding:14px;
-    margin-bottom:12px
-}
+   input, select {
+    background: #fff;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 10px 12px;
+    max-width: 100%;
+    box-shadow: 0 3px 0 rgba(30,41,59,0.2);
+   }
 
-header {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
-    flex-wrap:wrap
-}
+   .teams {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+   }
 
-.muted {
-    color:var(--muted)
-}
+   .team {
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 10px solid var(--team);
+    font-size: 1.1rem;
+    font-weight: 700;
+   }
 
-.controls {
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-    align-items:center
-}
+   .score {
+    font-size: 1.7rem;
+    color: #fff;
+    background: var(--team);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 2px 12px;
+    min-width: 44px;
+    text-align: center;
+    box-shadow: 0 3px 0 var(--ink);
+   }
 
-input,select {
-    background:var(--bg);
-    color:white;
-    border:1px solid #475569;
-    border-radius:8px;
-    padding:10px;
-    max-width:100%
-}
+   .map {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2048 / 1279;
+    overflow: hidden;
+    border-radius: 22px;
+    border: 5px solid var(--ink);
+    background: #fef3c7;
+    box-shadow: 0 8px 0 var(--ink);
+    touch-action: manipulation;
+    margin-bottom: 14px;
+   }
+   .map img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
-.teams {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-    gap:10px
-}
+   .pin {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border: 3px solid #1e293b;
+    border-radius: 50% 50% 50% 0;
+    transform: translate(-50%, -100%) rotate(-45deg);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+    pointer-events: none;
+   }
 
-.team {
-    margin:0;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    border-left:6px solid var(--team)
-}
+   .marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border: 5px solid #22c55e;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.75);
+    pointer-events: none;
+   }
 
-.score {
-    font-size:1.4rem;
-    color:var(--gold);
-    font-weight:900
-}
+   .hidden { display: none !important; }
 
-.map {
-    position:relative;
-    width:100%;
-    aspect-ratio:2048 / 1279;
-    overflow:hidden;
-    border-radius:14px;
-    border:2px solid #475569;
-    background:#263449;
-    touch-action:manipulation
-}
+   .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.78);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+   }
+   .modal.open { display: flex; }
 
-.map img {
-    width:100%;
-    height:100%;
-    object-fit:contain;
-    display:block
-}
+   .modal.result-win {
+    background: radial-gradient(circle, rgba(34, 197, 94, 0.15) 30%, rgba(21, 128, 61, 0.88) 100%);
+    box-shadow: inset 0 0 120px 35px rgba(34, 197, 94, 0.9);
+   }
+   .modal.result-lose {
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.15) 30%, rgba(153, 27, 27, 0.88) 100%);
+    box-shadow: inset 0 0 120px 35px rgba(239, 68, 68, 0.9);
+   }
+   .modal.result-win .dialog { border-color: #15803d; background: #f0fdf4; }
+   .modal.result-lose .dialog { border-color: #991b1b; background: #fef2f2; }
 
-.pin {
-    position:absolute;
-    width:26px;
-    height:26px;
-    border:3px solid white;
-    border-radius:50% 50% 50% 0;
-    transform:translate(-50%,-100%) rotate(-45deg);
-    box-shadow:0 2px 8px #000;
-    pointer-events:none
-}
+   .dialog {
+    max-width: 560px;
+    width: 100%;
+    background: var(--panel);
+    border: 5px solid var(--ink);
+    border-radius: 26px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 10px 0 var(--ink);
+   }
+   .dialog h2 { font-size: clamp(1.6rem, 5vw, 2.6rem); color: var(--ink); }
 
-.marker {
-    position:absolute;
-    transform:translate(-50%,-50%);
-    border:4px solid #facc15;
-    border-radius:50%;
-    width:32px;
-    height:32px;
-    box-shadow:0 0 0 5px #facc1544;
-    pointer-events:none
-}
+   .qr-dialog {
+    max-width: 720px;
+    background: linear-gradient(155deg, #fffdf5, #fef08a);
+    border: 5px solid var(--ink);
+    padding: clamp(22px, 4vw, 42px);
+   }
+   .qr-code-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    padding: 16px;
+    border-radius: 20px;
+    border: 4px solid var(--ink);
+    box-shadow: 0 6px 0 var(--ink);
+    margin: 10px auto 18px;
+    min-width: 240px;
+    min-height: 240px;
+   }
+   #studentQrCode img, #studentQrCode canvas { display: block; width: 220px !important; height: 220px !important; }
+   .qr-url { overflow-wrap: anywhere; color: #0369a1; font-weight: 700; font-size: clamp(.85rem, 2vw, 1rem); }
+   .qr-kicker { color: #ef4444; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 
-.hidden {
-    display:none!important
-}
+   .battle {
+    background: radial-gradient(circle, #fef08a, #f97316 70%, #dc2626 100%);
+    border: 5px solid var(--ink);
+    color: var(--ink);
+   }
 
-.modal {
-    position:fixed;
-    inset:0;
-    background:#020617dd;
-    z-index:1000;
-    display:none;
-    align-items:center;
-    justify-content:center;
-    padding:18px
-}
+   .hand-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+   }
+   .hand-options button {
+    background: #fff;
+    color: var(--ink);
+    border: 4px solid var(--ink);
+    font-size: 1.1rem;
+    min-height: 100px;
+   }
+   .hand-options button.selected {
+    border-color: #f59e0b;
+    background: #fef08a;
+   }
 
-.modal.open {
-    display:flex
-}
+   .status {
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: #facc15;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    font-weight: 700;
+    box-shadow: 0 3px 0 var(--ink);
+   }
 
-.dialog {
-    max-width:560px;
-    width:100%;
-    background:var(--panel);
-    border:1px solid #64748b;
-    border-radius:18px;
-    padding:28px;
-    text-align:center;
-    box-shadow:0 25px 70px #000
-}
+   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+   .fill { flex: 1; }
 
-.dialog h2 {
-    font-size:clamp(1.5rem,5vw,2.5rem)
-}
+   .notice {
+    padding: 12px 16px;
+    border: 3px solid var(--ink);
+    border-left: 8px solid var(--accent);
+    background: #fff7ed;
+    border-radius: 14px;
+    margin: 10px 0;
+    font-weight: 600;
+   }
 
-.qr-dialog {
-    max-width:720px;
-    background:linear-gradient(145deg,#172554,#0f172a);
-    border:2px solid #38bdf8;
-    padding:clamp(22px,4vw,42px)
-}
-
-.qr-code-wrap {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    background:#fff;
-    padding:16px;
-    border-radius:16px;
-    margin:10px auto 18px;
-    min-width:240px;
-    min-height:240px
-}
-
-#studentQrCode img, #studentQrCode canvas {
-    display:block;
-    width:220px!important;
-    height:220px!important
-}
-
-.qr-url {
-    overflow-wrap:anywhere;
-    color:#bae6fd;
-    font-size:clamp(.85rem,2vw,1rem)
-}
-
-.qr-kicker {
-    color:#facc15;
-    font-weight:900;
-    letter-spacing:.12em;
-    text-transform:uppercase
-}
-
-.battle {
-    background:radial-gradient(circle,#7f1d1d,#111827 75%);
-    border:2px solid #facc15
-}
-
-.hand-options {
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:8px
-}
-
-.hand-options button {
-    background:#050505;
-    border:2px solid white;
-    font-size:1.1rem;
-    min-height:100px
-}
-
-.hand-options button.selected {
-    border-color:#facc15;
-    background:#374151
-}
-
-.status {
-    padding:10px;
-    border-radius:10px;
-    background:#0b1222;
-    margin:10px 0
-}
-
-.row {
-    display:flex;
-    gap:8px;
-    align-items:center;
-    flex-wrap:wrap
-}
-
-.fill {
-    flex:1
-}
-
-.notice {
-    padding:12px;
-    border-left:4px solid var(--accent);
-    background:#0b2233;
-    border-radius:8px;
-    margin:10px 0
-}
-
-@media(max-width:650px) {
-    body {
-    padding:9px
-}
-
-.map {
-    aspect-ratio:2048 / 1279
-}
-
-.hand-options button {
-    min-height:84px;
-    padding:6px
-}
-
-.dialog {
-    padding:20px
-}
-
-}
+   @media (max-width: 650px) {
+    body { padding: 10px; }
+    .hand-options button { min-height: 84px; padding: 6px; }
+    .dialog { padding: 20px; }
+   }
   </style>
  </head>
  <body data-role="display">
   <main class="wrap">
    <header>
     <div>
-     <h1>
-      Find the Hidden Explorer!
-     </h1>
-     <p class="muted">
-      Classroom display · Where's Waldo-style search game
-     </p>
+     <h1>Find the Hidden Explorer!</h1>
+     <p class="muted">Classroom display · Where's Waldo-style search game</p>
     </div>
     <div class="controls">
-     <span class="status" id="phaseLabel">
-      Waiting for teacher
-     </span>
+     <span class="status" id="phaseLabel">Waiting for teacher</span>
     </div>
    </header>
-   <section class="teams" id="scoreboard">
-   </section>
+   <section class="teams" id="scoreboard"></section>
    <section class="banner">
     <div class="row">
-     <strong id="roundLabel">
-      Round —
-     </strong>
-     <span class="fill muted" id="timer">
-      Waiting for next round
-     </span>
-     <strong id="progress">
-      0 / 4 submitted
-     </strong>
+     <strong id="roundLabel">Round —</strong>
+     <span class="fill muted" id="timer">Waiting for next round</span>
+     <strong id="progress">0 / 4 submitted</strong>
     </div>
-    <div class="notice hidden" id="announcement">
-    </div>
+    <div class="notice hidden" id="announcement"></div>
    </section>
    <section class="map" id="map">
     <img alt="Search-and-find scene" id="scene" src="Waldo01.png"/>
-    <div id="publicPins">
-    </div>
-    <div id="answerMarker">
-    </div>
+    <div id="publicPins"></div>
+    <div id="answerMarker"></div>
    </section>
    <section class="panel">
-    <h3>
-     Round activity
-    </h3>
-    <div class="muted" id="activity">
-     The teacher will start the first round.
-    </div>
-    <div id="tieReadiness">
-    </div>
-    <div id="tieChoices">
-    </div>
+    <h3>Round activity</h3>
+    <div class="muted" id="activity">The teacher will start the first round.</div>
+    <div id="tieReadiness"></div>
+    <div id="tieChoices"></div>
    </section>
    <div class="modal" id="qrSplashModal" aria-modal="true" role="dialog" aria-labelledby="qrSplashTitle">
     <div class="dialog qr-dialog">
@@ -378,31 +328,21 @@ input,select {
    </div>
    <div class="modal" id="battleModal">
     <div class="dialog battle">
-     <h2>
-      ⚔ GET READY FOR BATTLE! ⚔
-     </h2>
-     <p id="battleTeams">
-     </p>
-     <div id="readyList">
-     </div>
+     <h2>⚔ GET READY FOR BATTLE! ⚔</h2>
+     <p id="battleTeams"></p>
+     <div id="readyList"></div>
     </div>
    </div>
    <div class="modal" id="resultModal">
     <div class="dialog">
-     <h2 id="resultTitle">
-      Round results
-     </h2>
-     <p id="resultText">
-     </p>
-     <button onclick="document.getElementById('resultModal').classList.remove('open')">
-      Close
-     </button>
+     <h2 id="resultTitle">Round results</h2>
+     <p id="resultText"></p>
+     <button onclick="document.getElementById('resultModal').classList.remove('open')">Close</button>
     </div>
    </div>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
-   // Both pages are in the same folder as this classroom display.
    const qrTargets = {
     student: {
      url: new URL("student.html", window.location.href).href,
@@ -448,8 +388,6 @@ input,select {
    });
    renderQrTarget();
   </script>
-  <script src="game.js" type="module">
-  </script>
+  <script src="game.js" type="module"></script>
  </body>
 </html>
-
