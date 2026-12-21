@@ -9,39 +9,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet"/>
   <style>
    :root {
-    --bg: #38bdf8;
     --panel: #fffdf5;
-    --panel2: #fde68a;
     --ink: #1e293b;
     --muted: #475569;
     --accent: #f97316;
     --gold: #f59e0b;
     --border: 4px solid #1e293b;
-    --shadow: 0 6px 0 #1e293b;
+    --shadow: 0 5px 0 #1e293b;
    }
 
    * { box-sizing: border-box; }
 
-   body {
+   html, body {
     margin: 0;
-    padding: 18px;
-    background:
-      radial-gradient(circle at 12% 18%, rgba(255,255,255,0.45) 0 8%, transparent 8.5%),
-      radial-gradient(circle at 88% 12%, rgba(255,255,255,0.35) 0 10%, transparent 10.5%),
-      linear-gradient(180deg, #38bdf8 0%, #bae6fd 55%, #fef08a 100%);
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #0f172a;
     color: var(--ink);
     font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif;
-    min-height: 100vh;
-   }
-
-   main, .wrap { max-width: 1200px; margin: auto; }
-   h1, h2, h3, p { margin-top: 0; }
-   h1 {
-    font-size: clamp(1.8rem, 4vw, 2.7rem);
-    color: #ef4444;
-    text-shadow: 3px 3px 0 #fef08a, -1px -1px 0 #1e293b, 1px -1px 0 #1e293b, -1px 1px 0 #1e293b, 1px 1px 0 #1e293b;
-    letter-spacing: 0.02em;
-    margin-bottom: 4px;
    }
 
    button, input, select { font: inherit; }
@@ -65,85 +52,26 @@
    .danger { background: #ef4444; color: #fff; }
    .success { background: #22c55e; color: #fff; }
 
-   header, .panel, .team, .banner {
-    background: var(--panel);
-    border: var(--border);
-    border-radius: 22px;
-    padding: 16px;
-    margin-bottom: 14px;
-    box-shadow: var(--shadow);
-   }
-
-   header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    background: linear-gradient(135deg, #fffdf5 0%, #fef9c3 100%);
-   }
-
-   .muted { color: var(--muted); }
-
-   .controls {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-   }
-
-   input, select {
-    background: #fff;
-    color: var(--ink);
-    border: 3px solid var(--ink);
-    border-radius: 14px;
-    padding: 10px 12px;
-    max-width: 100%;
-    box-shadow: 0 3px 0 rgba(30,41,59,0.2);
-   }
-
-   .teams {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px;
-    margin-bottom: 14px;
-   }
-
-   .team {
-    margin: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 10px solid var(--team);
-    font-size: 1.1rem;
-    font-weight: 700;
-   }
-
-   .score {
-    font-size: 1.7rem;
-    color: #fff;
-    background: var(--team);
-    border: 3px solid var(--ink);
-    border-radius: 12px;
-    padding: 2px 12px;
-    min-width: 44px;
-    text-align: center;
-    box-shadow: 0 3px 0 var(--ink);
-   }
-
+   /* Full-screen Waldo map layer */
    .map {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 2048 / 1279;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
     overflow: hidden;
-    border-radius: 22px;
-    border: 5px solid var(--ink);
-    background: #fef3c7;
-    box-shadow: 0 8px 0 var(--ink);
-    touch-action: manipulation;
-    margin-bottom: 14px;
+    background: #0f172a;
+    z-index: 1;
    }
-   .map img { width: 100%; height: 100%; object-fit: contain; display: block; }
+   .map img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+   }
 
    .pin {
     position: absolute;
@@ -154,6 +82,7 @@
     transform: translate(-50%, -100%) rotate(-45deg);
     box-shadow: 0 4px 0 rgba(0,0,0,0.45);
     pointer-events: none;
+    z-index: 5;
    }
 
    .marker {
@@ -161,10 +90,87 @@
     transform: translate(-50%, -50%);
     border: 5px solid #22c55e;
     border-radius: 50%;
-    width: 38px;
-    height: 38px;
-    box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.75);
+    width: 44px;
+    height: 44px;
+    box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.8);
     pointer-events: none;
+    z-index: 6;
+   }
+
+   /* Floating HUD above the image */
+   .hud-top {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 20;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+   }
+
+   .teams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1;
+    pointer-events: auto;
+   }
+
+   .team {
+    background: rgba(255, 253, 245, 0.94);
+    border: 3px solid var(--ink);
+    border-left: 8px solid var(--team);
+    border-radius: 16px;
+    padding: 8px 14px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    box-shadow: 0 4px 0 var(--ink);
+    backdrop-filter: blur(4px);
+   }
+
+   .score {
+    font-size: 1.35rem;
+    color: #fff;
+    background: var(--team);
+    border: 3px solid var(--ink);
+    border-radius: 10px;
+    padding: 1px 10px;
+    min-width: 36px;
+    text-align: center;
+    box-shadow: 0 2px 0 var(--ink);
+   }
+
+   .hud-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: auto;
+   }
+
+   .hud-pill {
+    background: rgba(250, 204, 21, 0.96);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 8px 16px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    box-shadow: 0 4px 0 var(--ink);
+    white-space: nowrap;
+   }
+
+   .counter-pill {
+    background: rgba(255, 253, 245, 0.94);
+    font-size: 1.05rem;
+    padding: 6px 14px;
    }
 
    .hidden { display: none !important; }
@@ -202,7 +208,7 @@
     text-align: center;
     box-shadow: 0 10px 0 var(--ink);
    }
-   .dialog h2 { font-size: clamp(1.6rem, 5vw, 2.6rem); color: var(--ink); }
+   .dialog h2 { font-size: clamp(1.6rem, 5vw, 2.6rem); color: var(--ink); margin-top: 0; }
 
    .qr-dialog {
     max-width: 720px;
@@ -225,7 +231,9 @@
    }
    #studentQrCode img, #studentQrCode canvas { display: block; width: 220px !important; height: 220px !important; }
    .qr-url { overflow-wrap: anywhere; color: #0369a1; font-weight: 700; font-size: clamp(.85rem, 2vw, 1rem); }
-   .qr-kicker { color: #ef4444; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+   .qr-kicker { color: #ef4444; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0; }
+   .muted { color: var(--muted); }
+   .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
    .battle {
     background: radial-gradient(circle, #fef08a, #f97316 70%, #dc2626 100%);
@@ -233,114 +241,65 @@
     color: var(--ink);
    }
 
-   .hand-options {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-   }
-   .hand-options button {
-    background: #fff;
-    color: var(--ink);
-    border: 4px solid var(--ink);
-    font-size: 1.1rem;
-    min-height: 100px;
-   }
-   .hand-options button.selected {
-    border-color: #f59e0b;
-    background: #fef08a;
-   }
-
-   .status {
-    padding: 8px 14px;
-    border-radius: 14px;
-    background: #facc15;
-    color: var(--ink);
-    border: 3px solid var(--ink);
-    font-weight: 700;
-    box-shadow: 0 3px 0 var(--ink);
-   }
-
-   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-   .fill { flex: 1; }
-
-   .notice {
-    padding: 12px 16px;
-    border: 3px solid var(--ink);
-    border-left: 8px solid var(--accent);
-    background: #fff7ed;
-    border-radius: 14px;
-    margin: 10px 0;
-    font-weight: 600;
-   }
-
    @media (max-width: 650px) {
-    body { padding: 10px; }
-    .hand-options button { min-height: 84px; padding: 6px; }
+    .hud-top { top: 10px; left: 10px; right: 10px; gap: 8px; }
+    .team { padding: 6px 10px; font-size: 0.9rem; gap: 6px; }
+    .score { font-size: 1.1rem; padding: 1px 8px; }
+    .hud-pill { font-size: 0.95rem; padding: 6px 12px; }
     .dialog { padding: 20px; }
    }
   </style>
  </head>
  <body data-role="display">
-  <main class="wrap">
-   <header>
-    <div>
-     <h1>Find the Hidden Explorer!</h1>
-     <p class="muted">Classroom display · Where's Waldo-style search game</p>
-    </div>
-    <div class="controls">
-     <span class="status" id="phaseLabel">Waiting for teacher</span>
-    </div>
-   </header>
+  <!-- Full-screen Waldo scene -->
+  <section class="map" id="map">
+   <img alt="Search-and-find scene" id="scene" src="Waldo01.png"/>
+   <div id="publicPins"></div>
+   <div id="answerMarker"></div>
+  </section>
+
+  <!-- Floating HUD layered above the image -->
+  <div class="hud-top">
    <section class="teams" id="scoreboard"></section>
-   <section class="banner">
-    <div class="row">
-     <strong id="roundLabel">Round —</strong>
-     <span class="fill muted" id="timer">Waiting for next round</span>
-     <strong id="progress">0 / 4 submitted</strong>
-    </div>
-    <div class="notice hidden" id="announcement"></div>
-   </section>
-   <section class="map" id="map">
-    <img alt="Search-and-find scene" id="scene" src="Waldo01.png"/>
-    <div id="publicPins"></div>
-    <div id="answerMarker"></div>
-   </section>
-   <section class="panel">
-    <h3>Round activity</h3>
-    <div class="muted" id="activity">The teacher will start the first round.</div>
-    <div id="tieReadiness"></div>
-    <div id="tieChoices"></div>
-   </section>
-   <div class="modal" id="qrSplashModal" aria-modal="true" role="dialog" aria-labelledby="qrSplashTitle">
-    <div class="dialog qr-dialog">
-     <p class="qr-kicker">Find the Hidden Explorer!</p>
-     <h2 id="qrSplashTitle">Scan to Join the Game</h2>
-     <p id="qrSplashDescription">Open your camera and scan this QR code. Then enter your name and choose your team.</p>
-     <div class="qr-code-wrap">
-      <div id="studentQrCode" aria-label="QR code linking to the student game page"></div>
-     </div>
-     <p class="qr-url" id="studentQrUrl"></p>
-     <div class="controls" style="justify-content:center;margin-top:14px">
-      <button class="secondary" id="switchQrTarget" type="button">Switch to Teacher QR</button>
-     </div>
-     <p class="muted" id="qrHelpText">Having trouble scanning? Type the address shown above into your browser.</p>
-    </div>
+   <div class="hud-right">
+    <div class="hud-pill" id="timer">Waiting</div>
+    <div class="hud-pill counter-pill" id="progress">0 / 4</div>
    </div>
-   <div class="modal" id="battleModal">
-    <div class="dialog battle">
-     <h2>⚔ GET READY FOR BATTLE! ⚔</h2>
-     <p id="battleTeams"></p>
-     <div id="readyList"></div>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal" id="qrSplashModal" aria-modal="true" role="dialog" aria-labelledby="qrSplashTitle">
+   <div class="dialog qr-dialog">
+    <p class="qr-kicker">Find the Hidden Explorer!</p>
+    <h2 id="qrSplashTitle">Scan to Join the Game</h2>
+    <p id="qrSplashDescription">Open your camera and scan this QR code. Then enter your name and choose your team.</p>
+    <div class="qr-code-wrap">
+     <div id="studentQrCode" aria-label="QR code linking to the student game page"></div>
     </div>
-   </div>
-   <div class="modal" id="resultModal">
-    <div class="dialog">
-     <h2 id="resultTitle">Round results</h2>
-     <p id="resultText"></p>
-     <button onclick="document.getElementById('resultModal').classList.remove('open')">Close</button>
+    <p class="qr-url" id="studentQrUrl"></p>
+    <div class="controls" style="justify-content:center;margin-top:14px">
+     <button class="secondary" id="switchQrTarget" type="button">Switch to Teacher QR</button>
     </div>
+    <p class="muted" id="qrHelpText">Having trouble scanning? Type the address shown above into your browser.</p>
    </div>
-  </main>
+  </div>
+
+  <div class="modal" id="battleModal">
+   <div class="dialog battle">
+    <h2>⚔ GET READY FOR BATTLE! ⚔</h2>
+    <p id="battleTeams"></p>
+    <div id="readyList"></div>
+   </div>
+  </div>
+
+  <div class="modal" id="resultModal">
+   <div class="dialog">
+    <h2 id="resultTitle">Round results</h2>
+    <p id="resultText"></p>
+    <button onclick="document.getElementById('resultModal').classList.remove('open')">Close</button>
+   </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
    const qrTargets = {
