@@ -52,12 +52,12 @@ const teams=[{
 // versions before class if you do not want the target locations visible to players.
 // -----------------------------------------------------------------------------
 const images = {
-    scene_01: "images/Waldo01.png", // Change this filename for Scene 1.
-    scene_02: "images/Waldo02.png", // Change this filename for Scene 2.
-    scene_03: "images/Waldo03.png", // Change this filename for Scene 3.
-    scene_04: "images/Waldo04.png", // Change this filename for Scene 4.
-    scene_05: "images/Waldo05.png", // Change this filename for Scene 5.
-    scene_06: "images/Waldo06.png"  // Change this filename for Scene 6.
+    scene_01: "Waldo01.png", // Change this filename for Scene 1.
+    scene_02: "Waldo02.png", // Change this filename for Scene 2.
+    scene_03: "Waldo03.png", // Change this filename for Scene 3.
+    scene_04: "Waldo04.png", // Change this filename for Scene 4.
+    scene_05: "Waldo05.png", // Change this filename for Scene 5.
+    scene_06: "Waldo06.png"  // Change this filename for Scene 6.
 };
 
 // -----------------------------------------------------------------------------
@@ -178,6 +178,9 @@ function renderTeacher(){
  $("qrSplashStatus").textContent=qrIsOpen?"QR splash screen is OPEN":"QR splash screen is CLOSED";
  $("openQrSplash").disabled=qrIsOpen;
  $("closeQrSplash").disabled=!qrIsOpen;
+ if(state.imageId && $("imageSelect").value!==state.imageId){
+  $("imageSelect").value=state.imageId;
+ }
  $("teacherTeams").innerHTML=teams.map(t=>`<div class="team" style="--team:${t.color};display:block"><div class="row"><b>${t.name}</b><strong class="score fill">${scores[t.id]||0}</strong></div><div class="controls"><button data-score="${t.id}" data-delta="-1" class="secondary">−</button><button data-score="${t.id}" data-delta="1">+1</button><small>${Object.values(players).filter(p=>p.team===t.id).length} players</small></div></div>`).join("");
  document.querySelectorAll("[data-score]").forEach(b=>b.onclick=()=>update(R(`scores/${b.dataset.score}`),Math.max(0,(scores[b.dataset.score]||0)+Number(b.dataset.delta))));
  $("submissionStatus").innerHTML=teams.map(t=>`<div>${t.name}: ${submissions[t.id]?"Submitted":"Waiting"}</div>`).join("");
@@ -289,13 +292,16 @@ if(role==="student"){
 }
 if(role==="teacher"){
  listen();
+ $("imageSelect").addEventListener("change",()=>{
+  update(R("state"),{imageId:$("imageSelect").value});
+ });
  $("openQrSplash").onclick=()=>update(R("state"),{qrSplashOpen:true});
  $("closeQrSplash").onclick=()=>update(R("state"),{qrSplashOpen:false});
  $("startRound").onclick=startRound;$("reveal").onclick=reveal;
  $("pause").onclick=async()=>update(R("state"),{phase:state.phase==="paused"?"playing":"paused"});
  $("resetRound").onclick=async()=>{await set(R("submissions"),null);await set(R("tiebreaker"),null);await update(R("state"),{phase:"idle",deadline:null,winner:null,publicAnswer:null})};
  $("resetGame").onclick=async()=>{if(confirm("Reset all scores and game data?")){await set(R("scores"),Object.fromEntries(teams.map(t=>[t.id,0])));await set(R("submissions"),null);await set(R("tiebreaker"),null);await set(R("state"),{phase:"idle",roundNumber:0})}};
- $("saveAnswer").onclick=async()=>{const x=Number($("answerX").value),y=Number($("answerY").value);if(x<0||x>100||y<0||y>100)return alert("Coordinates must be between 0 and 100.");await set(R(`privateAnswers/${$("imageSelect").value}`),{x,y});$("answerStatus").textContent="Coordinates saved."};
+ if($("saveAnswer")){$("saveAnswer").onclick=async()=>{const x=Number($("answerX").value),y=Number($("answerY").value);if(x<0||x>100||y<0||y>100)return alert("Coordinates must be between 0 and 100.");await set(R(`privateAnswers/${$("imageSelect").value}`),{x,y});$("answerStatus").textContent="Coordinates saved."};}
  $("advanceTie").onclick=startRsp;$("cancelTie").onclick=cancelTie;
  $("testWin").onclick=()=>playSound("win");$("testLose").onclick=()=>playSound("lose");
 }
