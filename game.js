@@ -130,6 +130,7 @@ function renderAll(){
  if(role==="teacher")renderTeacher();
 }
 function renderDisplay(){
+ show("qrSplashModal",!!state.qrSplashOpen);
  scoreboard();$("phaseLabel").textContent=(state.phase||"idle").toUpperCase();
  $("roundLabel").textContent=state.roundId?`Round ${state.roundNumber||1}`:"Waiting for round";
  $("scene").src=sceneUrl(state.imageId);$("progress").textContent=`${Object.keys(submissions).length} / 4 submitted`;
@@ -173,6 +174,10 @@ function renderStudent(){
 }
 function renderTeacher(){
  $("teacherConnection").textContent="Live · Firebase connected";
+ const qrIsOpen=!!state.qrSplashOpen;
+ $("qrSplashStatus").textContent=qrIsOpen?"QR splash screen is OPEN":"QR splash screen is CLOSED";
+ $("openQrSplash").disabled=qrIsOpen;
+ $("closeQrSplash").disabled=!qrIsOpen;
  $("teacherTeams").innerHTML=teams.map(t=>`<div class="team" style="--team:${t.color};display:block"><div class="row"><b>${t.name}</b><strong class="score fill">${scores[t.id]||0}</strong></div><div class="controls"><button data-score="${t.id}" data-delta="-1" class="secondary">−</button><button data-score="${t.id}" data-delta="1">+1</button><small>${Object.values(players).filter(p=>p.team===t.id).length} players</small></div></div>`).join("");
  document.querySelectorAll("[data-score]").forEach(b=>b.onclick=()=>update(R(`scores/${b.dataset.score}`),Math.max(0,(scores[b.dataset.score]||0)+Number(b.dataset.delta))));
  $("submissionStatus").innerHTML=teams.map(t=>`<div>${t.name}: ${submissions[t.id]?"Submitted":"Waiting"}</div>`).join("");
@@ -284,6 +289,8 @@ if(role==="student"){
 }
 if(role==="teacher"){
  listen();
+ $("openQrSplash").onclick=()=>update(R("state"),{qrSplashOpen:true});
+ $("closeQrSplash").onclick=()=>update(R("state"),{qrSplashOpen:false});
  $("startRound").onclick=startRound;$("reveal").onclick=reveal;
  $("pause").onclick=async()=>update(R("state"),{phase:state.phase==="paused"?"playing":"paused"});
  $("resetRound").onclick=async()=>{await set(R("submissions"),null);await set(R("tiebreaker"),null);await update(R("state"),{phase:"idle",deadline:null,winner:null,publicAnswer:null})};
