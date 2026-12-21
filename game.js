@@ -52,12 +52,12 @@ const teams=[{
 // versions before class if you do not want the target locations visible to players.
 // -----------------------------------------------------------------------------
 const images = {
-    scene_01: "images/Waldo01.png", // Change this filename for Scene 1.
-    scene_02: "images/Waldo02.png", // Change this filename for Scene 2.
-    scene_03: "images/Waldo03.png", // Change this filename for Scene 3.
-    scene_04: "images/Waldo04.png", // Change this filename for Scene 4.
-    scene_05: "images/Waldo05.png", // Change this filename for Scene 5.
-    scene_06: "images/Waldo06.png"  // Change this filename for Scene 6.
+    scene_01: "Waldo01.png", // Change this filename for Scene 1.
+    scene_02: "Waldo02.png", // Change this filename for Scene 2.
+    scene_03: "Waldo03.png", // Change this filename for Scene 3.
+    scene_04: "Waldo04.png", // Change this filename for Scene 4.
+    scene_05: "Waldo05.png", // Change this filename for Scene 5.
+    scene_06: "Waldo06.png"  // Change this filename for Scene 6.
 };
 
 // -----------------------------------------------------------------------------
