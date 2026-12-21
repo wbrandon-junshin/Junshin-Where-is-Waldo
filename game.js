@@ -419,8 +419,30 @@ function renderTeacher() {
     $("qrSplashStatus").textContent = qrIsOpen ? "QR splash screen is OPEN" : "QR splash screen is CLOSED";
     $("openQrSplash").disabled = qrIsOpen;
     $("closeQrSplash").disabled = !qrIsOpen;
-    if (state.imageId && $("imageSelect").value !== state.imageId) {
-        $("imageSelect").value = state.imageId;
+    const roundActive = ["playing", "paused"].includes(state.phase);
+    if ($("imageSelect")) {
+        $("imageSelect").disabled = roundActive;
+        if (state.imageId && $("imageSelect").value !== state.imageId) {
+            $("imageSelect").value = state.imageId;
+        }
+    }
+    if ($("imageLockStatus")) {
+        $("imageLockStatus").textContent = roundActive
+            ? "🔒 Locked during round"
+            : "🔓 Unlocked — choose next scene";
+        $("imageLockStatus").classList.toggle("locked", roundActive);
+    }
+    if ($("teacherTimer")) {
+        if (state.deadline && state.phase === "playing") {
+            const left = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+            $("teacherTimer").textContent = left ? `⏱ ${left}s left` : "⏱ Time's up!";
+        } else if (state.phase === "paused") {
+            $("teacherTimer").textContent = "⏸ Paused";
+        } else if (state.phase === "revealed") {
+            $("teacherTimer").textContent = "⏹ Timer stopped";
+        } else {
+            $("teacherTimer").textContent = "⏱ Idle";
+        }
     }
 
     const activeEl = document.activeElement;
@@ -530,6 +552,7 @@ async function reveal() {
 
     await update(R("state"), {
         phase: "revealed",
+        deadline: null,
         publicAnswer: { x: target.cx, y: target.cy },
         noWinner: winners.length === 0,
         revealedAt: Date.now()
@@ -680,6 +703,10 @@ if (role === "student") {
 if (role === "teacher") {
     listen();
     $("imageSelect").addEventListener("change", () => {
+        if (["playing", "paused"].includes(state.phase)) {
+            $("imageSelect").value = state.imageId || "scene_01";
+            return;
+        }
         update(R("state"), { imageId: $("imageSelect").value });
     });
     $("openQrSplash").onclick = () => update(R("state"), { qrSplashOpen: true });
@@ -726,6 +753,10 @@ function playSound(which, silent = false) {
 
 setInterval(async () => {
     if (role === "teacher" || role === "display") {
+        if (role === "teacher" && $("teacherTimer") && state.phase === "playing" && state.deadline) {
+            const left = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+            $("teacherTimer").textContent = left ? `⏱ ${left}s left` : "⏱ Time's up!";
+        }
         if (state.phase === "playing" && state.deadline && Date.now() >= state.deadline && role === "teacher") {
             $("reveal")?.click();
         }
