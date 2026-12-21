@@ -146,8 +146,19 @@ function renderDisplay() {
         ? (state.noWinner ? "No team found Waldo inside the target circle." : "All answers revealed.")
         : `${Object.keys(submissions).length} teams have submitted.`;
     if ($("timer")) {
-        if (state.deadline && state.phase === "playing") countdown(state.deadline, "timer");
-        else $("timer").textContent = state.phase === "paused" ? "Paused" : state.phase || "Waiting";
+        if (state.deadline && state.phase === "playing") {
+            countdown(state.deadline, "timer");
+        } else {
+            if (timerHandle) {
+                clearInterval(timerHandle);
+                timerHandle = null;
+            }
+            $("timer").textContent =
+                state.phase === "paused" ? "Paused" :
+                state.phase === "revealed" ? "Timer stopped" :
+                state.phase === "stopped" ? "Time stopped" :
+                state.phase || "Waiting";
+        }
     }
     if ($("publicPins")) {
         $("publicPins").innerHTML = state.phase === "revealed"
@@ -344,7 +355,7 @@ function renderStudent() {
     $("studentPhase").textContent = `${state.phase || "idle"} · ${teamName(myTeam)}`;
     $("studentTimer").textContent = state.deadline && ["playing", "rsp"].includes(state.phase)
         ? `${Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000))}s`
-        : "";
+        : (state.phase === "stopped" ? "Stopped" : "");
     const mine = submissions[myTeam];
     $("studentNotice").textContent = state.phase === "playing"
         ? (mine ? "Your team has submitted. Wait for the reveal." : "Find the hidden explorer and tap your answer.")
@@ -438,7 +449,7 @@ function renderTeacher() {
             $("teacherTimer").textContent = left ? `⏱ ${left}s left` : "⏱ Time's up!";
         } else if (state.phase === "paused") {
             $("teacherTimer").textContent = "⏸ Paused";
-        } else if (state.phase === "revealed") {
+        } else if (state.phase === "revealed" || state.phase === "stopped") {
             $("teacherTimer").textContent = "⏹ Timer stopped";
         } else {
             $("teacherTimer").textContent = "⏱ Idle";
@@ -714,6 +725,18 @@ if (role === "teacher") {
     $("startRound").onclick = startRound;
     $("reveal").onclick = reveal;
     $("pause").onclick = async () => update(R("state"), { phase: state.phase === "paused" ? "playing" : "paused" });
+    if ($("stopTimer")) {
+        $("stopTimer").onclick = async () => {
+            if (timerHandle) {
+                clearInterval(timerHandle);
+                timerHandle = null;
+            }
+            await update(R("state"), {
+                phase: "stopped",
+                deadline: null
+            });
+        };
+    }
     $("resetRound").onclick = async () => {
         await set(R("submissions"), null);
         await set(R("tiebreaker"), null);
