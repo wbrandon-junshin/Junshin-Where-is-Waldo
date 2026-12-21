@@ -365,12 +365,15 @@ input,select {
     <div class="dialog qr-dialog">
      <p class="qr-kicker">Find the Hidden Explorer!</p>
      <h2 id="qrSplashTitle">Scan to Join the Game</h2>
-     <p>Open your camera and scan this QR code. Then enter your name and choose your team.</p>
+     <p id="qrSplashDescription">Open your camera and scan this QR code. Then enter your name and choose your team.</p>
      <div class="qr-code-wrap">
       <div id="studentQrCode" aria-label="QR code linking to the student game page"></div>
      </div>
      <p class="qr-url" id="studentQrUrl"></p>
-     <p class="muted">Having trouble scanning? Type the address shown above into your browser.</p>
+     <div class="controls" style="justify-content:center;margin-top:14px">
+      <button class="secondary" id="switchQrTarget" type="button">Switch to Teacher QR</button>
+     </div>
+     <p class="muted" id="qrHelpText">Having trouble scanning? Type the address shown above into your browser.</p>
     </div>
    </div>
    <div class="modal" id="battleModal">
@@ -399,21 +402,51 @@ input,select {
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
-   // The student page is in the same folder as this classroom display.
-   const studentGameUrl = new URL("student.html", window.location.href).href;
-   document.getElementById("studentQrUrl").textContent = studentGameUrl;
-   if (window.QRCode) {
-    new QRCode(document.getElementById("studentQrCode"), {
-     text: studentGameUrl,
-     width: 220,
-     height: 220,
-     colorDark: "#0f172a",
-     colorLight: "#ffffff",
-     correctLevel: QRCode.CorrectLevel.H
-    });
-   } else {
-    document.getElementById("studentQrCode").textContent = "QR code library could not load. Use the address below.";
+   // Both pages are in the same folder as this classroom display.
+   const qrTargets = {
+    student: {
+     url: new URL("student.html", window.location.href).href,
+     title: "Scan to Join the Game",
+     description: "Open your camera and scan this QR code. Then enter your name and choose your team.",
+     button: "Switch to Teacher QR",
+     label: "QR code linking to the student game page"
+    },
+    teacher: {
+     url: new URL("teacher.html", window.location.href).href,
+     title: "Teacher Administration Access",
+     description: "Scan this code on the teacher's device to open the private administration page.",
+     button: "Switch to Student QR",
+     label: "QR code linking to the teacher administration page"
+    }
+   };
+   let activeQrTarget = "student";
+   function renderQrTarget() {
+    const target = qrTargets[activeQrTarget];
+    const holder = document.getElementById("studentQrCode");
+    holder.innerHTML = "";
+    document.getElementById("qrSplashTitle").textContent = target.title;
+    document.getElementById("qrSplashDescription").textContent = target.description;
+    document.getElementById("studentQrUrl").textContent = target.url;
+    document.getElementById("switchQrTarget").textContent = target.button;
+    holder.setAttribute("aria-label", target.label);
+    if (window.QRCode) {
+     new QRCode(holder, {
+      text: target.url,
+      width: 220,
+      height: 220,
+      colorDark: "#0f172a",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+     });
+    } else {
+     holder.textContent = "QR code library could not load. Use the address below.";
+    }
    }
+   document.getElementById("switchQrTarget").addEventListener("click", () => {
+    activeQrTarget = activeQrTarget === "student" ? "teacher" : "student";
+    renderQrTarget();
+   });
+   renderQrTarget();
   </script>
   <script src="game.js" type="module">
   </script>
