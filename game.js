@@ -65,10 +65,18 @@ let state = {},
     timerHandle = null,
     lastResultKey = null;
 
-// Zoom & Pan state for student map
+// Pinch-to-zoom & Pan state for student map
 let mapScale = 1;
+let mapTx = 0;
+let mapTy = 0;
 const MIN_SCALE = 1;
-const MAX_SCALE = 4;
+const MAX_SCALE = 5;
+let activePointers = new Map();
+let lastPinchDist = null;
+let lastPinchMid = null;
+let lastPanPoint = null;
+let gestureMoved = false;
+let isFullscreenActive = false;
 
 localStorage.setItem("waldoPlayerId", playerId);
 
@@ -188,32 +196,142 @@ function renderStudentTeamButtons() {
     });
 }
 
-function applyStudentZoom(scale) {
-    mapScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Math.round(scale * 100) / 100));
+function clampMapTransform() {
+    const map = $("studentMap");
     const inner = $("studentMapInner");
-    const label = $("zoomLevel");
-    if (inner) {
-        inner.style.width = `${mapScale * 100}%`;
-    }
-    if (label) {
-        label.textContent = `${Math.round(mapScale * 100)}%`;
-    }
+    if (!map || !inner) return;
+    const rect = map.getBoundingClientRect();
+    const baseW = inner.offsetWidth || rect.width;
+    const baseH = inner.offsetHeight || rect.height;
+    const scaledW = baseW * mapScale;
+    const scaledH = baseH * mapScale;
+    const maxX = Math.max(0, (scaledW - rect.width) / 2);
+    const maxY = Math.max(0, (scaledH - rect.height) / 2);
+    mapTx = Math.max(-maxX, Math.min(maxX, mapTx));
+    mapTy = Math.max(-maxY, Math.min(maxY, mapTy));
 }
 
-function toggleStudentFullscreen() {
+function applyMapTransform() {
+    const inner = $("studentMapInner");
+    if (!inner) return;
+    clampMapTransform();
+    inner.style.transform = `translate(${mapTx}px, ${mapTy}px) scale(${mapScale})`;
+}
+
+function resetMapZoom() {
+    mapScale = 1;
+    mapTx = 0;
+    mapTy = 0;
+    applyMapTransform();
+}
+
+function setStudentFullscreen(on) {
     const wrap = $("studentMapWrap");
+    const fsBtn = $("fullscreenBtn");
+    const exitBtn = $("exitFullscreenBtn");
     if (!wrap) return;
-    if (!document.fullscreenElement) {
-        if (wrap.requestFullscreen) {
-            wrap.requestFullscreen().catch(() => {
-                wrap.classList.toggle("pseudo-fullscreen");
-            });
-        } else {
-            wrap.classList.toggle("pseudo-fullscreen");
+    isFullscreenActive = on;
+    wrap.classList.toggle("pseudo-fullscreen", on);
+    document.body.classList.toggle("student-fs-open", on);
+    if (fsBtn) fsBtn.classList.toggle("hidden", on);
+    if (exitBtn) exitBtn.classList.toggle("hidden", !on);
+    // Reset zoom when toggling fullscreen so the image starts cleanly fitted
+    resetMapZoom();
+}
+
+function initStudentTouchControls() {
+    const map = $("studentMap");
+    const inner = $("studentMapInner");
+    if (!map || !inner) return;
+
+    const getDist = (p1, p2) => Math.hypot(p2.clientX - p1.clientX, p2.clientY - p1.clientY);
+    const getMid = (p1, p2) => ({ x: (p1.clientX + p2.clientX) / 2, y: (p1.clientY + p2.clientY) / 2 });
+
+    map.addEventListener("pointerdown", e => {
+        activePointers.set(e.pointerId, e);
+        if (activePointers.size === 1) {
+            lastPanPoint = { x: e.clientX, y: e.clientY };
+            gestureMoved = false;
+        } else if (activePointers.size === 2) {
+            const pts = Array.from(activePointers.values());
+            lastPinchDist = getDist(pts[0], pts[1]);
+            lastPinchMid = getMid(pts[0], pts[1]);
+            gestureMoved = true;
         }
-    } else {
-        document.exitFullscreen?.();
-    }
+    });
+
+    map.addEventListener("pointermove", e => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, e);
+
+        if (activePointers.size === 2) {
+            const pts = Array.from(activePointers.values());
+            const dist = getDist(pts[0], pts[1]);
+            const mid = getMid(pts[0], pts[1]);
+            if (lastPinchDist && lastPinchDist > 0) {
+                const factor = dist / lastPinchDist;
+                const newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, mapScale * factor));
+                mapScale = newScale;
+                if (lastPinchMid) {
+                    mapTx += (mid.x - lastPinchMid.x);
+                    mapTy += (mid.y - lastPinchMid.y);
+                }
+                applyMapTransform();
+            }
+            lastPinchDist = dist;
+            lastPinchMid = mid;
+            gestureMoved = true;
+        } else if (activePointers.size === 1 && mapScale > 1 && lastPanPoint) {
+            const dx = e.clientX - lastPanPoint.x;
+            const dy = e.clientY - lastPanPoint.y;
+            if (Math.hypot(dx, dy) > 4) gestureMoved = true;
+            mapTx += dx;
+            mapTy += dy;
+            lastPanPoint = { x: e.clientX, y: e.clientY };
+            applyMapTransform();
+        }
+    });
+
+    const endPointer = e => {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) {
+            lastPinchDist = null;
+            lastPinchMid = null;
+        }
+        if (activePointers.size === 1) {
+            const remaining = Array.from(activePointers.values())[0];
+            lastPanPoint = { x: remaining.clientX, y: remaining.clientY };
+        } else if (activePointers.size === 0) {
+            lastPanPoint = null;
+        }
+    };
+
+    map.addEventListener("pointerup", endPointer);
+    map.addEventListener("pointercancel", endPointer);
+    map.addEventListener("pointerleave", endPointer);
+
+    // Optional double-tap to reset zoom
+    let lastTapTime = 0;
+    map.addEventListener("touchend", e => {
+        if (e.touches.length > 0) return;
+        const now = Date.now();
+        if (now - lastTapTime < 280 && mapScale > 1) {
+            resetMapZoom();
+        }
+        lastTapTime = now;
+    });
+
+    // Mouse wheel zoom support for desktop/laptop testing
+    map.addEventListener("wheel", e => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 1.15 : 0.87;
+        mapScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, mapScale * delta));
+        if (mapScale === 1) {
+            mapTx = 0;
+            mapTy = 0;
+        }
+        applyMapTransform();
+    }, { passive: false });
 }
 
 function renderStudent() {
@@ -514,8 +632,14 @@ if (role === "student") {
         listen();
     };
 
+    initStudentTouchControls();
+
     const clickTarget = $("studentMapInner") || $("studentMap");
     clickTarget.addEventListener("click", e => {
+        if (gestureMoved) {
+            gestureMoved = false;
+            return;
+        }
         if (state.phase !== "playing" || submissions[myTeam]) return;
         const r = e.currentTarget.getBoundingClientRect();
         pendingPin = {
@@ -526,16 +650,9 @@ if (role === "student") {
         show("confirmModal", true);
     });
 
-    // Zoom & Fullscreen controls
-    $("zoomInBtn")?.addEventListener("click", () => applyStudentZoom(mapScale + 0.5));
-    $("zoomOutBtn")?.addEventListener("click", () => applyStudentZoom(mapScale - 0.5));
-    $("zoomResetBtn")?.addEventListener("click", () => applyStudentZoom(1));
-    $("fullscreenBtn")?.addEventListener("click", toggleStudentFullscreen);
-    document.addEventListener("fullscreenchange", () => {
-        if ($("fullscreenBtn")) {
-            $("fullscreenBtn").textContent = document.fullscreenElement ? "⛶ Exit Fullscreen" : "⛶ Fullscreen";
-        }
-    });
+    // Fullscreen controls (works on iPad, iPhone, Android phones & tablets)
+    $("fullscreenBtn")?.addEventListener("click", () => setStudentFullscreen(true));
+    $("exitFullscreenBtn")?.addEventListener("click", () => setStudentFullscreen(false));
 
     $("cancelPin").onclick = () => show("confirmModal", false);
     $("submitPin").onclick = async () => {
