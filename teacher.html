@@ -4,102 +4,267 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" name="viewport"/>
   <title>Find the Hidden Explorer — Teacher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet"/>
   <style>
    :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --panel2: #334155;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
+    --panel: #fffdf5;
+    --ink: #1e293b;
+    --muted: #475569;
+    --accent: #f97316;
     --gold: #facc15;
+    --border: 4px solid #1e293b;
+    --shadow: 0 6px 0 #1e293b;
    }
+
    * { box-sizing: border-box; }
+
    body {
     margin: 0;
     padding: 16px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at 10% 15%, rgba(255,255,255,0.45) 0 7%, transparent 7.5%),
+      radial-gradient(circle at 90% 10%, rgba(255,255,255,0.35) 0 9%, transparent 9.5%),
+      linear-gradient(180deg, #38bdf8 0%, #bae6fd 50%, #fef08a 100%);
+    color: var(--ink);
+    font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif;
     min-height: 100vh;
    }
-   main, .wrap { max-width: 1200px; margin: auto; }
+
+   main, .wrap { max-width: 1180px; margin: auto; }
+
    h1, h2, h3, p { margin-top: 0; }
+
+   h1 {
+    font-size: clamp(1.6rem, 4.5vw, 2.3rem);
+    color: #ef4444;
+    text-shadow: 3px 3px 0 #fef08a, -1px -1px 0 #1e293b, 1px -1px 0 #1e293b, -1px 1px 0 #1e293b, 1px 1px 0 #1e293b;
+    margin-bottom: 4px;
+   }
+
+   h2 {
+    font-size: 1.25rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+   }
+
    button, input, select { font: inherit; }
+
    button {
-    border: 0;
-    border-radius: 10px;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
     padding: 11px 16px;
-    font-weight: 750;
+    font-weight: 700;
     cursor: pointer;
-    background: #0284c7;
-    color: white;
+    background: #0ea5e9;
+    color: #fff;
+    box-shadow: 0 5px 0 var(--ink);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
    }
-   button:disabled { opacity: .4; cursor: not-allowed; }
-   .secondary { background: var(--panel2); }
-   .danger { background: #b91c1c; }
-   .success { background: #16a34a; }
-   header, .panel, .team, .banner {
+   button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 7px 0 var(--ink); }
+   button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+   button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: 0 2px 0 var(--ink); }
+
+   .secondary { background: #a855f7; color: #fff; }
+   .danger { background: #ef4444; color: #fff; }
+   .success { background: #22c55e; color: #fff; }
+   .warning { background: #f59e0b; color: #1e293b; }
+
+   header, .panel, .team {
     background: var(--panel);
-    border: 1px solid #334155;
-    border-radius: 14px;
-    padding: 14px;
-    margin-bottom: 12px;
+    border: var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
    }
+
    header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
+    background: linear-gradient(135deg, #fffdf5 0%, #fef9c3 100%);
    }
-   .muted { color: var(--muted); }
-   .controls {
+
+   .header-badges {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
     align-items: center;
    }
-   input, select {
-    background: var(--bg);
-    color: white;
-    border: 1px solid #475569;
-    border-radius: 8px;
-    padding: 10px;
-    max-width: 100%;
+
+   .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 3px 0 var(--ink);
    }
+
+   .pill.timer-pill {
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 1.05rem;
+   }
+
+   .pill.lock-pill {
+    background: #e0f2fe;
+    color: #075985;
+    font-size: 0.9rem;
+    padding: 5px 12px;
+   }
+
+   .pill.lock-pill.locked {
+    background: #fee2e2;
+    color: #991b1b;
+   }
+
+   .muted { color: var(--muted); font-size: 0.95rem; }
+
+   .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+   }
+
+   .field-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+    margin-bottom: 14px;
+   }
+
+   .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 700;
+   }
+
+   input, select {
+    background: #fff;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 10px 14px;
+    max-width: 100%;
+    box-shadow: 0 3px 0 rgba(30,41,59,0.18);
+   }
+
+   select:disabled {
+    background: #e2e8f0;
+    color: #64748b;
+    cursor: not-allowed;
+    opacity: 0.8;
+   }
+
+   .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+   }
+
+   .divider {
+    height: 3px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    margin: 14px 0;
+   }
+
    .teams {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
    }
+
    .team {
     margin: 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 6px solid var(--team);
+    padding: 14px;
+    border-left: 10px solid var(--team);
+    background: #fff;
+    box-shadow: 0 4px 0 var(--ink);
    }
+
    .score {
-    font-size: 1.4rem;
-    color: var(--gold);
-    font-weight: 900;
+    font-size: 1.5rem;
+    color: #fff;
+    background: var(--team);
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 2px 12px;
+    min-width: 42px;
+    text-align: center;
+    box-shadow: 0 2px 0 var(--ink);
    }
-   .status {
-    padding: 10px;
-    border-radius: 10px;
-    background: #0b1222;
-    margin: 10px 0;
+
+   .status-box {
+    padding: 12px 14px;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: #f8fafc;
+    font-weight: 600;
+    margin: 8px 0;
    }
+
+   .submission-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+   }
+
+   .submission-list > div {
+    padding: 8px 12px;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: #fef9c3;
+    font-weight: 700;
+    text-align: center;
+   }
+
    .row {
     display: flex;
     gap: 8px;
     align-items: center;
     flex-wrap: wrap;
    }
+
    .fill { flex: 1; }
+
+   .check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #f1f5f9;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 8px 14px;
+   }
+   .check-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    box-shadow: none;
+   }
+
    @media (max-width: 650px) {
-    body { padding: 9px; }
+    body { padding: 10px; }
+    header, .panel { padding: 14px; }
    }
   </style>
  </head>
@@ -108,15 +273,19 @@
    <header>
     <div>
      <h1>Teacher Control Center</h1>
-     <p class="muted">Private administration interface · protect this page</p>
+     <p class="muted" style="margin-bottom:0">Private administration interface · protect this page</p>
     </div>
-    <span class="status" id="teacherConnection">Connecting…</span>
+    <div class="header-badges">
+     <span class="pill timer-pill" id="teacherTimer">⏱ Idle</span>
+     <span class="pill" id="teacherConnection">Connecting…</span>
+    </div>
    </header>
+
    <section class="panel">
-    <h2>Round controls</h2>
-    <div class="controls">
-     <label>
-      Image
+    <h2>🎮 Round Controls</h2>
+    <div class="field-group">
+     <label class="field">
+      <span>Scene Image</span>
       <select id="imageSelect">
        <option value="scene_01">Scene 1 — Waldo01</option>
        <option value="scene_02">Scene 2 — Waldo02</option>
@@ -126,8 +295,8 @@
        <option value="scene_06">Scene 6 — Waldo06</option>
       </select>
      </label>
-     <label>
-      Timer
+     <label class="field">
+      <span>Round Timer</span>
       <select id="duration">
        <option value="30">30 seconds</option>
        <option selected="" value="60">60 seconds</option>
@@ -135,42 +304,49 @@
        <option value="0">No timer</option>
       </select>
      </label>
-     <button id="startRound">Start Round</button>
-     <button class="success" id="reveal">Reveal Answers</button>
-     <button class="secondary" id="pause">Pause / Resume</button>
-     <button class="danger" id="resetRound">Reset Round</button>
-     <button class="danger" id="resetGame">Reset Entire Game</button>
+     <span class="pill lock-pill" id="imageLockStatus">🔓 Unlocked — choose next scene</span>
     </div>
-   </section>
-   <section class="panel">
-    <h2>Student QR-code splash screen</h2>
-    <p class="muted">Show or hide the QR-code screen on the classroom display. Students scan it to open student.html.</p>
+
     <div class="controls">
-     <button class="success" id="openQrSplash">Show QR Code on Display</button>
-     <button class="danger" id="closeQrSplash">Hide QR Code</button>
-     <span class="status" id="qrSplashStatus">Checking display…</span>
+     <button id="startRound">▶ Start Round</button>
+     <button class="success" id="reveal">👀 Reveal Answers</button>
+     <button class="secondary" id="pause">⏸ Pause / Resume</button>
+     <button class="warning" id="resetRound">↺ Reset Round</button>
+     <button class="danger" id="resetGame">🗑 Reset Entire Game</button>
     </div>
    </section>
+
+   <div class="grid-2">
+    <section class="panel">
+     <h2>📱 QR Splash Screen</h2>
+     <p class="muted">Show or hide the join QR code on the classroom display.</p>
+     <div class="controls">
+      <button class="success" id="openQrSplash">Show QR Code</button>
+      <button class="danger" id="closeQrSplash">Hide QR Code</button>
+     </div>
+     <div class="status-box" id="qrSplashStatus">Checking display…</div>
+    </section>
+
+    <section class="panel">
+     <h2>📬 Current Submissions</h2>
+     <p class="muted">Live team progress for the current round.</p>
+     <div class="submission-list" id="submissionStatus">No active round.</div>
+    </section>
+   </div>
+
    <section class="panel">
-    <h2>Team management</h2>
-    <p class="muted">Edit team names directly and click Save (or press Enter) to update all screens live.</p>
+    <h2>🏆 Team Management</h2>
+    <p class="muted">Edit team names and click Save (or press Enter) to update all screens live.</p>
     <div class="teams" id="teacherTeams"></div>
    </section>
+
    <section class="panel">
-    <h2>Current submissions</h2>
-    <div id="submissionStatus">No active round.</div>
-   </section>
-   <section class="panel">
-    <h2>Automatic Waldo target zones</h2>
-    <p class="muted">The six target zones are built into game.js. A team earns the point only when its submitted pin is inside the target circle for the selected scene. No team wins if every pin is outside the circle.</p>
-   </section>
-   <section class="panel">
-    <h2>Tie-breaker administration</h2>
-    <p id="tieStatus">No tie-breaker active.</p>
-    <div id="teacherReadiness"></div>
+    <h2>⚔ Tie-Breaker Administration</h2>
+    <div class="status-box" id="tieStatus">No tie-breaker active.</div>
+    <div class="muted" id="teacherReadiness" style="margin-bottom:10px"></div>
     <div class="controls">
-     <label>
-      Preparation timeout
+     <label class="field" style="flex-direction:row;align-items:center;gap:8px">
+      <span>Prep timeout</span>
       <select id="prepTimeout">
        <option value="0">No timeout</option>
        <option value="30">30 seconds</option>
@@ -178,22 +354,30 @@
       </select>
      </label>
      <button class="success" id="advanceTie">Override: Start RSP</button>
-     <button class="danger" id="cancelTie">Cancel tie-breaker</button>
+     <button class="danger" id="cancelTie">Cancel Tie-Breaker</button>
     </div>
-    <p class="muted">RSP choices stay hidden here until the countdown ends.</p>
+    <p class="muted" style="margin:10px 0 0">RSP choices stay hidden here until the countdown ends.</p>
    </section>
-   <section class="panel">
-    <h2>Sound test</h2>
-    <div class="controls">
-     <button id="testWin">Test win sound</button>
-     <button id="testLose">Test lose sound</button>
-     <label>
-      <input checked="" id="soundOn" type="checkbox"/>
-      Sound effects enabled
-     </label>
-    </div>
-    <p class="muted">Add optional MP3 files at sounds/win.mp3 and sounds/lose.mp3.</p>
-   </section>
+
+   <div class="grid-2">
+    <section class="panel">
+     <h2>🔊 Sound Test</h2>
+     <div class="controls">
+      <button id="testWin">🎉 Test Win</button>
+      <button class="danger" id="testLose">😢 Test Lose</button>
+      <label class="check-label">
+       <input checked="" id="soundOn" type="checkbox"/>
+       Sound enabled
+      </label>
+     </div>
+     <p class="muted" style="margin:10px 0 0">Optional MP3s: <code>sounds/win.mp3</code> and <code>sounds/lose.mp3</code>.</p>
+    </section>
+
+    <section class="panel">
+     <h2>🎯 Target Zones</h2>
+     <p class="muted" style="margin-bottom:0">All six Waldo target zones are built into <code>game.js</code>. A team earns a point only when its pin lands inside the target circle for the active scene.</p>
+    </section>
+   </div>
   </main>
   <script src="game.js" type="module"></script>
  </body>
