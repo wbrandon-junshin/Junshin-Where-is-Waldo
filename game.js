@@ -53,6 +53,7 @@ const $ = id => document.getElementById(id),
     role = document.body.dataset.role;
 
 let state = {},
+    tie = null,
     scores = {},
     submissions = {},
     players = {},
@@ -110,7 +111,7 @@ function listen() {
     onValue(R("submissions"), s => { submissions = s.val() || {}; renderAll(); });
     onValue(R("players"), s => { players = s.val() || {}; renderAll(); });
     onValue(R("teamNames"), s => { teamNames = s.val() || {}; renderAll(); });
-    onValue(R("tiebreaker"), s => { state.tie = s.val() || null; renderAll(); });
+    onValue(R("tiebreaker"), s => { tie = s.val() || null; renderAll(); });
 }
 
 function renderAll() {
@@ -144,7 +145,6 @@ function renderDisplay() {
     $("answerMarker").innerHTML = state.phase === "revealed" && state.publicAnswer
         ? `<div class="marker" style="left:${state.publicAnswer.x}%;top:${state.publicAnswer.y}%"></div>`
         : "";
-    const tie = state.tie;
     $("battleModal").classList.toggle("open", !!tie && ["preparing", "rsp"].includes(tie.phase));
     if (tie) {
         $("battleTeams").textContent = tie.teams.map(teamName).join(" vs ");
@@ -229,7 +229,6 @@ function renderStudent() {
             ? pinHTML(pendingPin.x, pendingPin.y, teams.find(t => t.id === myTeam).color, "Your selection")
             : "";
 
-    const tie = state.tie;
     const inTie = !!tie && tie.teams?.includes(myTeam);
     show("studentBattle", inTie && tie.phase === "preparing");
     if (inTie && tie.phase === "preparing") {
@@ -350,7 +349,6 @@ function renderTeacher() {
     $("submissionStatus").innerHTML = teams.map(t =>
         `<div>${escapeHtml(teamName(t.id))}: ${submissions[t.id] ? "Submitted" : "Waiting"}</div>`
     ).join("");
-    const tie = state.tie;
     $("tieStatus").textContent = tie ? `${tie.phase}: ${tie.teams.map(teamName).join(", ")}` : "No tie-breaker active.";
     $("teacherReadiness").textContent = tie?.phase === "preparing"
         ? tie.teams.map(id => `${teamName(id)} — ${tie.readiness?.[id] ? "Ready" : "Waiting"}`).join(" · ")
@@ -602,15 +600,14 @@ setInterval(async () => {
         if (state.phase === "playing" && state.deadline && Date.now() >= state.deadline && role === "teacher") {
             $("reveal")?.click();
         }
-        const tie = state.tie;
-        if (tie?.phase === "preparing" && tie.preparationDeadline && Date.now() >= tie.preparationDeadline && role === "teacher") {
+            if (tie?.phase === "preparing" && tie.preparationDeadline && Date.now() >= tie.preparationDeadline && role === "teacher") {
             $("tieStatus").textContent += " · Preparation timeout — use override or cancel.";
         }
         if (tie?.phase === "rsp" && tie.deadline && Date.now() >= tie.deadline && role === "teacher") {
             await resolveRsp();
         }
     }
-    if (role === "student" && state.tie?.phase === "rsp" && state.tie.deadline && Date.now() >= state.tie.deadline) {
+    if (role === "student" && tie?.phase === "rsp" && tie.deadline && Date.now() >= tie.deadline) {
         $("rspStatus").textContent = "Time is up. Waiting for results.";
     }
 }, 500);
