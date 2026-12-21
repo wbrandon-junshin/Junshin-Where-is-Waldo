@@ -52,12 +52,12 @@ const teams=[{
 // versions before class if you do not want the target locations visible to players.
 // -----------------------------------------------------------------------------
 const images = {
-    scene_01: "Waldo01.png", // Change this filename for Scene 1.
-    scene_02: "Waldo02.png", // Change this filename for Scene 2.
-    scene_03: "Waldo03.png", // Change this filename for Scene 3.
-    scene_04: "Waldo04.png", // Change this filename for Scene 4.
-    scene_05: "Waldo05.png", // Change this filename for Scene 5.
-    scene_06: "Waldo06.png"  // Change this filename for Scene 6.
+    scene_01: "images/Waldo01.png", // Change this filename for Scene 1.
+    scene_02: "images/Waldo02.png", // Change this filename for Scene 2.
+    scene_03: "images/Waldo03.png", // Change this filename for Scene 3.
+    scene_04: "images/Waldo04.png", // Change this filename for Scene 4.
+    scene_05: "images/Waldo05.png", // Change this filename for Scene 5.
+    scene_06: "images/Waldo06.png"  // Change this filename for Scene 6.
 };
 
 // -----------------------------------------------------------------------------
@@ -130,7 +130,7 @@ function renderAll(){
  if(role==="teacher")renderTeacher();
 }
 function renderDisplay(){
- show("qrSplashModal",!!state.qrSplashOpen);
+ show("qrSplashModal",state.qrSplashOpen!==false);
  scoreboard();$("phaseLabel").textContent=(state.phase||"idle").toUpperCase();
  $("roundLabel").textContent=state.roundId?`Round ${state.roundNumber||1}`:"Waiting for round";
  $("scene").src=sceneUrl(state.imageId);$("progress").textContent=`${Object.keys(submissions).length} / 4 submitted`;
@@ -174,7 +174,7 @@ function renderStudent(){
 }
 function renderTeacher(){
  $("teacherConnection").textContent="Live · Firebase connected";
- const qrIsOpen=!!state.qrSplashOpen;
+ const qrIsOpen=state.qrSplashOpen!==false;
  $("qrSplashStatus").textContent=qrIsOpen?"QR splash screen is OPEN":"QR splash screen is CLOSED";
  $("openQrSplash").disabled=qrIsOpen;
  $("closeQrSplash").disabled=!qrIsOpen;
