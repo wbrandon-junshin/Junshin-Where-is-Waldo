@@ -130,34 +130,46 @@ function applyResultVignette(modalEl, outcome) {
 function renderDisplay() {
     show("qrSplashModal", state.qrSplashOpen !== false);
     scoreboard();
-    $("phaseLabel").textContent = (state.phase || "idle").toUpperCase();
-    $("roundLabel").textContent = state.roundId ? `Round ${state.roundNumber || 1}` : "Waiting for round";
-    $("scene").src = sceneUrl(state.imageId);
-    $("progress").textContent = `${Object.keys(submissions).length} / 4 submitted`;
-    $("activity").textContent = state.phase === "revealed"
+    if ($("phaseLabel")) $("phaseLabel").textContent = (state.phase || "idle").toUpperCase();
+    if ($("roundLabel")) $("roundLabel").textContent = state.roundId ? `Round ${state.roundNumber || 1}` : "Waiting for round";
+    if ($("scene")) $("scene").src = sceneUrl(state.imageId);
+    if ($("progress")) $("progress").textContent = `${Object.keys(submissions).length} / 4`;
+    if ($("activity")) $("activity").textContent = state.phase === "revealed"
         ? (state.noWinner ? "No team found Waldo inside the target circle." : "All answers revealed.")
         : `${Object.keys(submissions).length} teams have submitted.`;
-    if (state.deadline && state.phase === "playing") countdown(state.deadline, "timer");
-    else $("timer").textContent = state.phase === "paused" ? "Paused" : state.phase || "Waiting";
-    $("publicPins").innerHTML = state.phase === "revealed"
-        ? teams.filter(t => submissions[t.id]).map(t => pinHTML(submissions[t.id].x, submissions[t.id].y, t.color, teamName(t.id))).join("")
-        : "";
-    $("answerMarker").innerHTML = state.phase === "revealed" && state.publicAnswer
-        ? `<div class="marker" style="left:${state.publicAnswer.x}%;top:${state.publicAnswer.y}%"></div>`
-        : "";
-    $("battleModal").classList.toggle("open", !!tie && ["preparing", "rsp"].includes(tie.phase));
+    if ($("timer")) {
+        if (state.deadline && state.phase === "playing") countdown(state.deadline, "timer");
+        else $("timer").textContent = state.phase === "paused" ? "Paused" : state.phase || "Waiting";
+    }
+    if ($("publicPins")) {
+        $("publicPins").innerHTML = state.phase === "revealed"
+            ? teams.filter(t => submissions[t.id]).map(t => pinHTML(submissions[t.id].x, submissions[t.id].y, t.color, teamName(t.id))).join("")
+            : "";
+    }
+    if ($("answerMarker")) {
+        $("answerMarker").innerHTML = state.phase === "revealed" && state.publicAnswer
+            ? `<div class="marker" style="left:${state.publicAnswer.x}%;top:${state.publicAnswer.y}%"></div>`
+            : "";
+    }
+    if ($("battleModal")) {
+        $("battleModal").classList.toggle("open", !!tie && ["preparing", "rsp"].includes(tie.phase));
+    }
     if (tie) {
-        $("battleTeams").textContent = tie.teams.map(teamName).join(" vs ");
-        $("readyList").textContent = tie.phase === "preparing"
+        if ($("battleTeams")) $("battleTeams").textContent = tie.teams.map(teamName).join(" vs ");
+        if ($("readyList")) $("readyList").textContent = tie.phase === "preparing"
             ? tie.teams.map(id => `${teamName(id)} — ${tie.readiness?.[id] ? "Ready" : "Waiting"}`).join(" · ")
             : `Rock, Paper, Scissors · ${tie.phase}`;
     }
-    $("tieReadiness").textContent = tie?.phase === "preparing"
-        ? `Battle readiness: ${tie.teams.map(id => teamName(id) + (tie.readiness?.[id] ? " ✓" : " …")).join(" | ")}`
-        : "";
-    $("tieChoices").textContent = tie?.phase === "complete"
-        ? `Tie-breaker winner: ${teamName(tie.winner)}`
-        : "";
+    if ($("tieReadiness")) {
+        $("tieReadiness").textContent = tie?.phase === "preparing"
+            ? `Battle readiness: ${tie.teams.map(id => teamName(id) + (tie.readiness?.[id] ? " ✓" : " …")).join(" | ")}`
+            : "";
+    }
+    if ($("tieChoices")) {
+        $("tieChoices").textContent = tie?.phase === "complete"
+            ? `Tie-breaker winner: ${teamName(tie.winner)}`
+            : "";
+    }
 }
 
 function renderStudentTeamButtons() {
